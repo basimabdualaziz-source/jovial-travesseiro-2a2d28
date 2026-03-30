@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام طلبات تصاريح المركبات - نسخة ثابتة QR</title>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { margin:0; color:#111827; background:
+      radial-gradient(circle at bottom, rgba(245,158,11,.28), transparent 18%),
+      linear-gradient(rgba(7,17,40,.82), rgba(7,17,40,.82)),
+      linear-gradient(135deg, #091a3a 0%, #102a5c 45%, #0b1835 100%);
+    }
+    .container { max-width: 1180px; margin: 0 auto; padding: 16px; }
+    .card { background: rgba(255,255,255,.94); border-radius:18px; padding:18px; box-shadow:0 8px 24px rgba(0,0,0,.08); margin-bottom:16px; backdrop-filter: blur(5px); }
+    .hidden { display:none !important; }
+    h1,h2,h3,p { margin:0; }
+    .muted { color:#6b7280; }
+    .grid { display:grid; gap:12px; }
+    .grid-2 { grid-template-columns: repeat(auto-fit,minmax(240px,1fr)); }
+    label { display:block; margin-bottom:6px; font-weight:700; }
+    input, textarea, select { width:100%; padding:12px; border:1px solid #d1d5db; border-radius:12px; background:#fff; font-size:16px; }
+    textarea { min-height:92px; resize: vertical; }
+    .btn { border:0; border-radius:12px; padding:12px 16px; font-size:15px; cursor:pointer; background:#111827; color:#fff; min-height:44px; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; }
+    .btn.secondary { background:#e5e7eb; color:#111827; }
+    .btn.success { background:#166534; }
+    .btn.danger { background:#b91c1c; }
+    .btnline { display:flex; gap:8px; flex-wrap:wrap; }
+    .badge { display:inline-block; border-radius:999px; padding:8px 12px; font-size:13px; margin-left:8px; background:#e5e7eb; }
+    .status-new { background:#dbeafe; color:#1d4ed8; }
+    .status-approved, .status-live { background:#dcfce7; color:#166534; font-weight:700; }
+    .status-rejected, .status-expired { background:#fee2e2; color:#b91c1c; font-weight:700; }
+    .header { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+    .tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+    .tab { background:#e5e7eb; color:#111827; }
+    .tab.active { background:#111827; color:#fff; }
+    .two-col { display:grid; grid-template-columns:1.4fr 1fr; gap:16px; }
+    .list-item { border:1px solid #e5e7eb; border-radius:14px; padding:14px; margin-bottom:10px; background:#fff; }
+    .row { display:flex; justify-content:space-between; gap:12px; padding:8px 0; border-bottom:1px dashed #e5e7eb; }
+    .row:last-child { border-bottom:0; }
+    .small { font-size:13px; }
+    .preview { text-align:center; border:1px solid #e5e7eb; border-radius:18px; padding:16px; background:#fff; }
+    .preview img { max-width:220px; width:100%; height:auto; border-radius:12px; }
+    .divider { height:1px; background:#e5e7eb; margin:16px 0; }
+    .login-box { max-width:420px; margin:48px auto; }
+    .attachment-item { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; border-bottom:1px dashed #e5e7eb; }
+    .attachment-item:last-child { border-bottom:0; }
+    .public-card { max-width: 760px; margin:20px auto; }
+    .logo-wrap { text-align:center; margin-bottom:12px; }
+    .logo-sela { font-size:42px; font-weight:800; letter-spacing:1px; color:#0f172a; }
+    .logo-sub { font-size:11px; letter-spacing:2px; color:#334155; margin-top:4px; }
+    @media (max-width: 900px) { .two-col { grid-template-columns:1fr; } }
+    @media print {
+      body * { visibility:hidden; }
+      #printArea, #printArea * { visibility:visible; }
+      #printArea { position:absolute; inset:0; margin:auto; width:360px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="logo-wrap">
+        <div class="logo-sela">sela</div>
+        <div class="logo-sub">SPECTACULAR. EVERYDAY.</div>
+      </div>
+      <div class="header">
+        <div>
+          <h1>نظام طلبات تصاريح المركبات</h1>
+          <p class="muted" style="margin-top:8px;">رابط تقديم للشركات + مراجعة أدمن + اعتماد + QR بعد الموافقة</p>
+        </div>
+        <div class="btnline">
+          <button id="openRequestBtn" class="btn">رابط تقديم الطلب</button>
+          <button id="openAdminBtn" class="btn secondary">دخول الأدمن</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="requestView">
+      <div class="card">
+        <h2>نموذج طلب تصريح</h2>
+        <div class="grid grid-2" style="margin-top:16px;">
+          <div><label>اسم الشركة المشغلة</label><input id="companyName" /></div>
+          <div><label>نوع التصريح</label><select id="permitType"><option value="">اختر</option><option>دخول</option><option>أعمال تشغيلية</option><option>توريد</option></select></div>
+          <div><label>اسم مقدم الطلب</label><input id="requesterName" /></div>
+          <div><label>رقم الجوال</label><input id="requesterPhone" /></div>
+          <div><label>اسم السيارة</label><input id="vehicleName" /></div>
+          <div><label>نوع السيارة</label><input id="vehicleType" /></div>
+          <div><label>لوحة السيارة</label><input id="plateNumber" /></div>
+          <div><label>تاريخ الدخول</label><input id="entryDate" type="date" /></div>
+          <div><label>تاريخ الخروج</label><input id="exitDate" type="date" /></div>
+          <div><label>المرفقات (صور أو PDF)</label><input id="attachments" type="file" multiple accept=".pdf,image/*" /></div>
+        </div>
+        <div style="margin-top:12px;"><label>ملاحظات</label><textarea id="notes"></textarea></div>
+        <div class="btnline" style="margin-top:14px;"><button class="btn" onclick="submitRequest()">إرسال الطلب</button><button class="btn secondary" onclick="resetRequestForm()">مسح الحقول</button></div>
+      </div>
+    </div>
+
+    <div id="adminLoginView" class="hidden login-box">
+      <div class="card">
+        <h2>تسجيل دخول الأدمن</h2>
+        <div class="grid" style="margin-top:16px;">
+          <div><label>اسم المستخدم</label><input id="loginUsername" value="admin" /></div>
+          <div><label>الرقم السري</label><input id="loginPassword" type="password" value="1234" /></div>
+          <div class="btnline"><button class="btn" onclick="loginAdmin()">دخول</button><button class="btn secondary" onclick="backToRequest()">رجوع</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="adminView" class="hidden">
+      <div class="card">
+        <div class="header">
+          <div><h2>لوحة الأدمن</h2><p class="muted" style="margin-top:8px;">مراجعة الطلبات، اعتمادها، ثم توليد QR</p></div>
+          <div class="btnline"><span class="badge">admin</span><button class="btn secondary" onclick="logoutAdmin()">خروج</button></div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <div class="card">
+            <div class="tabs">
+              <button id="tabAll" class="btn tab active" onclick="filterRequests('all')">كل الطلبات</button>
+              <button id="tabNew" class="btn tab" onclick="filterRequests('new')">جديد</button>
+              <button id="tabApproved" class="btn tab" onclick="filterRequests('approved')">معتمد</button>
+              <button id="tabRejected" class="btn tab" onclick="filterRequests('rejected')">مرفوض</button>
+            </div>
+            <div id="requestsList"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <h2>تفاصيل الطلب</h2>
+            <div id="emptyDetails" class="preview" style="margin-top:14px;">لا يوجد طلب محدد</div>
+            <div id="requestDetails" class="hidden">
+              <div id="detailsContent" style="margin-top:14px;"></div>
+              <div class="divider"></div>
+              <div><label>المرفقات المرفوعة</label><div id="attachmentsAdminBox" class="small muted" style="margin-top:10px;">لا يوجد مرفقات</div></div>
+              <div class="divider"></div>
+              <div><label>ملاحظة الأدمن</label><textarea id="adminNote"></textarea></div>
+              <div class="btnline" style="margin-top:14px;"><button class="btn success" onclick="approveSelected()">اعتماد وتوليد QR</button><button class="btn danger" onclick="rejectSelected()">رفض الطلب</button></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>المعاينة والـ QR</h2>
+            <div id="qrEmpty" class="preview" style="margin-top:14px;">بعد اعتماد الطلب سيظهر QR هنا</div>
+            <div id="printArea" class="preview hidden" style="margin-top:14px;">
+              <div class="badge">دخول إلى المشروع فقط</div>
+              <h3 style="margin-top:10px;">تصريح معتمد</h3>
+              <p class="small muted" style="margin-top:8px;">الباركود ثابت وخفيف ويحمل رقم الطلب فقط</p>
+              <img id="qrImage" alt="QR" style="margin:14px auto;" />
+              <div class="btnline" style="justify-content:center; margin-bottom:12px;"><a id="openPassBtn" class="btn secondary" target="_blank">فتح صفحة التصريح</a></div>
+              <div id="qrDetails" style="text-align:right; margin-top:10px;"></div>
+            </div>
+            <div class="btnline" style="margin-top:14px;"><button class="btn secondary" onclick="downloadQR()">تنزيل الصورة</button><button class="btn secondary" onclick="window.print()">طباعة</button><button class="btn secondary" onclick="copyPassLink()">نسخ رابط التصريح</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="publicPassView" class="hidden">
+      <div class="card public-card">
+        <div class="preview">
+          <div class="badge">دخول إلى المشروع فقط</div>
+          <h1 style="margin-top:10px;">بيانات المصرح له</h1>
+          <div id="publicStatus" style="margin-top:14px;"></div>
+          <div id="publicPassDetails" style="margin-top:14px; text-align:right;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const ADMINS_KEY='permit_demo_admins_v4';
+const REQUESTS_KEY='permit_demo_requests_v4';
+const SESSION_KEY='permit_demo_session_v4';
+const BASE_URL_KEY='permit_demo_base_url_v4';
+const defaultAdmins=[{username:'admin',password:'1234',name:'Admin'}];
+let selectedRequestId=null,currentFilter='all';
+
+const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch(e){return f}};
+const write=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const todayStr=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const escapeHtml=s=>String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const getCleanBaseUrl=()=>window.location.origin+window.location.pathname;
+const getBaseUrl=()=>localStorage.getItem(BASE_URL_KEY)||getCleanBaseUrl();
+const buildPassLink=req=>`${getBaseUrl()}?pass=1&id=${encodeURIComponent(req.id)}`;
+const qrUrl=t=>'https://api.qrserver.com/v1/create-qr-code/?size=260x260&data='+encodeURIComponent(t);
+
+function init(){
+  if(!localStorage.getItem(ADMINS_KEY)) write(ADMINS_KEY, defaultAdmins);
+  const url=new URL(window.location.href);
+  if(url.searchParams.get('pass')==='1' && url.searchParams.get('id')){ showPublicPass(url.searchParams.get('id')); return; }
+  document.getElementById('entryDate').value=todayStr();
+  document.getElementById('exitDate').value=todayStr();
+  localStorage.setItem(BASE_URL_KEY, getCleanBaseUrl());
+  document.getElementById('openRequestBtn').onclick=backToRequest;
+  document.getElementById('openAdminBtn').onclick=openAdminLogin;
+  if(read(SESSION_KEY,null)) openAdminPanel();
+}
+function hideAllViews(){['requestView','adminLoginView','adminView','publicPassView'].forEach(id=>document.getElementById(id).classList.add('hidden'))}
+function backToRequest(){hideAllViews();document.getElementById('requestView').classList.remove('hidden')}
+function openAdminLogin(){hideAllViews();document.getElementById('adminLoginView').classList.remove('hidden')}
+function openAdminPanel(){hideAllViews();document.getElementById('adminView').classList.remove('hidden');renderRequests()}
+function resetRequestForm(){['companyName','requesterName','requesterPhone','vehicleName','vehicleType','plateNumber','notes'].forEach(id=>document.getElementById(id).value='');document.getElementById('permitType').value='';document.getElementById('entryDate').value=todayStr();document.getElementById('exitDate').value=todayStr();document.getElementById('attachments').value=''}
+function fileToDataURL(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res({name:file.name,type:file.type||'file',size:file.size,dataUrl:r.result});r.onerror=rej;r.readAsDataURL(file)})}
+async function collectAttachments(){return Promise.all(Array.from(document.getElementById('attachments').files||[]).map(fileToDataURL))}
+async function submitRequest(){
+  const attachments=await collectAttachments();
+  const req={id:(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'REQ-'+Date.now(),companyName:companyName.value.trim(),permitType:permitType.value,requesterName:requesterName.value.trim(),requesterPhone:requesterPhone.value.trim(),vehicleName:vehicleName.value.trim(),vehicleType:vehicleType.value.trim(),plateNumber:plateNumber.value.trim(),entryDate:entryDate.value,exitDate:exitDate.value,notes:notes.value.trim(),attachments,status:'new',adminNote:'',createdAt:new Date().toISOString(),approvedAt:''};
+  if(!req.companyName||!req.permitType||!req.requesterName||!req.vehicleName||!req.vehicleType||!req.plateNumber||!req.entryDate||!req.exitDate) return alert('أكمل الحقول المطلوبة أولاً');
+  try{const arr=read(REQUESTS_KEY,[]);arr.unshift(req);write(REQUESTS_KEY,arr);resetRequestForm();alert('تم إرسال الطلب بنجاح')}catch(e){alert('تعذر حفظ الطلب. قد يكون حجم المرفقات كبيرًا جدًا لهذه النسخة التجريبية.')}
+}
+function loginAdmin(){const u=loginUsername.value.trim(),p=loginPassword.value;const f=read(ADMINS_KEY,defaultAdmins).find(a=>a.username===u&&a.password===p);if(!f)return alert('اسم المستخدم أو الرقم السري غير صحيح');write(SESSION_KEY,{username:f.username});openAdminPanel()}
+function logoutAdmin(){localStorage.removeItem(SESSION_KEY);location.href=getCleanBaseUrl()}
+function filterRequests(s){currentFilter=s;['All','New','Approved','Rejected'].forEach(n=>document.getElementById('tab'+n).classList.remove('active'));document.getElementById('tab'+(s==='all'?'All':s[0].toUpperCase()+s.slice(1))).classList.add('active');renderRequests()}
+function statusText(s){return s==='approved'?'معتمد':s==='rejected'?'مرفوض':'جديد'}
+function statusClass(s){return s==='approved'?'status-approved':s==='rejected'?'status-rejected':'status-new'}
+function getRequests(){return read(REQUESTS_KEY,[])}
+function saveRequests(v){write(REQUESTS_KEY,v)}
+function renderRequests(){
+  const wrap=requestsList; const arr=getRequests().filter(r=>currentFilter==='all'||r.status===currentFilter);
+  if(!arr.length){wrap.innerHTML='<div class="preview">لا توجد طلبات حالياً</div>';return}
+  wrap.innerHTML=arr.map(r=>`<div class="list-item"><div class="header"><div><h3>${escapeHtml(r.companyName)}</h3><p class="small muted" style="margin-top:6px;">${escapeHtml(r.requesterName)} • ${escapeHtml(r.vehicleName)} • ${escapeHtml(r.plateNumber)}</p><p class="small muted" style="margin-top:6px;">نوع التصريح: ${escapeHtml(r.permitType)}</p></div><span class="badge ${statusClass(r.status)}">${statusText(r.status)}</span></div><div class="btnline" style="margin-top:12px;"><button class="btn secondary" onclick="selectRequest('${r.id}')">عرض</button>${r.status==='approved'?`<button class="btn secondary" onclick="openPublicLink('${r.id}')">فتح التصريح</button>`:''}</div></div>`).join('');
+}
+function renderAdminAttachments(req){
+  const at=req.attachments||[]; if(!at.length){attachmentsAdminBox.innerHTML='لا يوجد مرفقات'; return;}
+  attachmentsAdminBox.innerHTML=at.map(a=>`<div class="attachment-item"><div><div><strong>${escapeHtml(a.name)}</strong></div><div class="small muted">${(a.type||'').startsWith('image/')?'صورة':'PDF / ملف'} • ${Math.round((a.size||0)/1024)} KB</div></div><div class="btnline"><a class="btn secondary" href="${a.dataUrl}" target="_blank">فتح</a><a class="btn secondary" href="${a.dataUrl}" download="${escapeHtml(a.name)}">تنزيل</a></div></div>`).join('')
+}
+function selectRequest(id){
+  selectedRequestId=id; const req=getRequests().find(r=>r.id===id); if(!req) return;
+  emptyDetails.classList.add('hidden'); requestDetails.classList.remove('hidden'); adminNote.value=req.adminNote||'';
+  detailsContent.innerHTML=`<div class="row"><strong>اسم الشركة</strong><span>${escapeHtml(req.companyName)}</span></div><div class="row"><strong>نوع التصريح</strong><span>${escapeHtml(req.permitType)}</span></div><div class="row"><strong>مقدم الطلب</strong><span>${escapeHtml(req.requesterName)}</span></div><div class="row"><strong>الجوال</strong><span>${escapeHtml(req.requesterPhone||'-')}</span></div><div class="row"><strong>اسم السيارة</strong><span>${escapeHtml(req.vehicleName)}</span></div><div class="row"><strong>نوع السيارة</strong><span>${escapeHtml(req.vehicleType)}</span></div><div class="row"><strong>اللوحة</strong><span>${escapeHtml(req.plateNumber)}</span></div><div class="row"><strong>تاريخ الدخول</strong><span>${escapeHtml(req.entryDate)}</span></div><div class="row"><strong>تاريخ الخروج</strong><span>${escapeHtml(req.exitDate)}</span></div><div class="row"><strong>الحالة</strong><span>${escapeHtml(statusText(req.status))}</span></div><div class="row"><strong>ملاحظات الطلب</strong><span>${escapeHtml(req.notes||'-')}</span></div>`;
+  renderAdminAttachments(req);
+  if(req.status==='approved') renderQr(req); else {qrEmpty.classList.remove('hidden'); printArea.classList.add('hidden')}
+}
+function approveSelected(){ if(!selectedRequestId) return alert('اختر طلبًا أولاً'); const arr=getRequests(),i=arr.findIndex(r=>r.id===selectedRequestId); if(i===-1)return; arr[i].status='approved'; arr[i].adminNote=adminNote.value.trim(); arr[i].approvedAt=new Date().toISOString(); saveRequests(arr); renderRequests(); selectRequest(selectedRequestId); alert('تم اعتماد الطلب وتوليد QR') }
+function rejectSelected(){ if(!selectedRequestId) return alert('اختر طلبًا أولاً'); const arr=getRequests(),i=arr.findIndex(r=>r.id===selectedRequestId); if(i===-1)return; arr[i].status='rejected'; arr[i].adminNote=adminNote.value.trim(); saveRequests(arr); renderRequests(); selectRequest(selectedRequestId); qrEmpty.classList.remove('hidden'); printArea.classList.add('hidden'); alert('تم رفض الطلب') }
+function renderQr(req){
+  const link=buildPassLink(req);
+  qrEmpty.classList.add('hidden'); printArea.classList.remove('hidden');
+  qrImage.src=qrUrl(link); qrImage.onerror=()=>{qrImage.alt='تعذر تحميل QR';};
+  openPassBtn.href=link;
+  qrDetails.innerHTML=`<div class="row"><strong>الشركة</strong><span>${escapeHtml(req.companyName)}</span></div><div class="row"><strong>الاسم</strong><span>${escapeHtml(req.requesterName)}</span></div><div class="row"><strong>نوع التصريح</strong><span>${escapeHtml(req.permitType)}</span></div><div class="row"><strong>المركبة</strong><span>${escapeHtml(req.vehicleName)} / ${escapeHtml(req.vehicleType)}</span></div><div class="row"><strong>اللوحة</strong><span>${escapeHtml(req.plateNumber)}</span></div><div class="row"><strong>رقم الطلب</strong><span>${escapeHtml(req.id)}</span></div>`;
+}
+function openPublicLink(id){ const req=getRequests().find(r=>r.id===id); if(req) window.open(buildPassLink(req),'_blank') }
+function showPublicPass(id){
+  hideAllViews(); publicPassView.classList.remove('hidden');
+  const req=getRequests().find(r=>r.id===id);
+  if(!req){ publicStatus.innerHTML='<span class="badge status-expired">التصريح غير موجود على هذا الجهاز</span>'; publicPassDetails.innerHTML='<div class="row"><strong>تنبيه</strong><span>هذه النسخة التجريبية تعتمد على نفس المتصفح</span></div>'; return; }
+  const now=new Date(), exit=new Date(req.exitDate+'T23:59:59'); const active=req.status==='approved' && !isNaN(exit.getTime()) && exit>=now;
+  publicStatus.innerHTML=`<span class="badge ${active?'status-live':'status-expired'}">${active?'التصريح متاح':'التصريح منتهي'}</span>`;
+  publicPassDetails.innerHTML=`<div class="row"><strong>اسم الشركة</strong><span>${escapeHtml(req.companyName)}</span></div><div class="row"><strong>نوع التصريح</strong><span>${escapeHtml(req.permitType)}</span></div><div class="row"><strong>اسم المصرح له</strong><span>${escapeHtml(req.requesterName)}</span></div><div class="row"><strong>اسم السيارة</strong><span>${escapeHtml(req.vehicleName)}</span></div><div class="row"><strong>نوع السيارة</strong><span>${escapeHtml(req.vehicleType)}</span></div><div class="row"><strong>لوحة السيارة</strong><span>${escapeHtml(req.plateNumber)}</span></div><div class="row"><strong>تاريخ الدخول</strong><span>${escapeHtml(req.entryDate)}</span></div><div class="row"><strong>تاريخ الخروج</strong><span>${escapeHtml(req.exitDate)}</span></div><div class="row"><strong>رقم الطلب</strong><span>${escapeHtml(req.id)}</span></div>`;
+}
+function downloadQR(){ if(!qrImage.src) return alert('لا يوجد QR معروض حالياً'); const a=document.createElement('a'); a.href=qrImage.src; a.download='permit-qr.png'; document.body.appendChild(a); a.click(); a.remove(); }
+async function copyPassLink(){ if(!selectedRequestId) return alert('اختر طلبًا أولاً'); const req=getRequests().find(r=>r.id===selectedRequestId); if(!req||req.status!=='approved') return alert('الطلب غير معتمد بعد'); try{await navigator.clipboard.writeText(buildPassLink(req)); alert('تم نسخ رابط التصريح')}catch(e){alert('تعذر نسخ الرابط')} }
+init();
+</script>
+</body>
+</html>
